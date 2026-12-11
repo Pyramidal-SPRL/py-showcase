@@ -48,6 +48,12 @@ C'est le recto des cartes de visite (`../supports/`, piste `glow`) en plein écr
 
 Même chaîne que ez-link.be (voir `../EZ Link/el-showcase/README.md`) : chaque push sur `main` lance [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml), qui construit l'image Docker, la pousse sur GHCR (`ghcr.io/pyramidal-sprl/py-showcase`) et appelle le webhook de Dokploy (secret `DOKPLOY_DEPLOY_WEBHOOK`).
 
-Pas encore en ligne. Reste à faire : créer le dépôt `Pyramidal-SPRL/py-showcase`, l'application Dokploy (projet Pyramidal, source Docker, Registry URL `ghcr.io` sans identifiants, domaines `pyramidal.be` et `www.pyramidal.be` sur le port 8080, Auto Deploy), le secret du webhook, puis faire pointer `pyramidal.be` et `www` sur le serveur Dokploy chez Cloudflare. Ne toucher à aucun autre enregistrement de la zone (`my.pyramidal.be`, messagerie).
+En ligne depuis le 11/12/2026 :
+
+- **Dokploy** : application « Pyramidal Website » du projet Pyramidal (production). Source Docker `ghcr.io/pyramidal-sprl/py-showcase:latest`, Registry URL `ghcr.io` sans identifiants, Autodeploy actif. Domaines `pyramidal.be` et `www.pyramidal.be`, port 8080, HTTPS Let's Encrypt. Si un domaine sert le certificat par défaut de Traefik, passer son fournisseur de certificat à None, enregistrer, puis le remettre sur Let's Encrypt.
+- **Cloudflare** (zone pyramidal.be, SSL « Full ») : seul l'enregistrement A de `pyramidal.be` a changé, vers 51.68.66.234 (proxied). `www` et `ftp` sont des CNAME vers l'apex et suivent. Retour arrière : remettre l'A de l'apex sur 51.68.72.197 (l'ancien Plesk, qui sert toujours `my.pyramidal.be`). La messagerie (MX, SPF, DKIM, autoconfig) est chez Infomaniak et ne dépend pas de l'apex.
+- **Dépôt** : `Pyramidal-SPRL/py-showcase` (public). L'ancien site Laravel est conservé sur la branche `legacy`.
+
+Ne toucher à aucun autre enregistrement de la zone (`my.pyramidal.be`, messagerie).
 
 Vérifier l'image en local : `docker build -t py-showcase . && docker run --rm -p 8080:8080 py-showcase`, puis http://127.0.0.1:8080.
