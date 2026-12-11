@@ -46,6 +46,6 @@ export const FIGURES = [
 
 export const TEAM = [
   { name: "Yves Delvaux", role: "Direction & relations clients", initials: "YD" },
-  { name: "Gaspard Delvaux", role: "Développement & support", initials: "GD" },
   { name: "Coralie Gillard", role: "Développement & support", initials: "CG" },
+  { name: "Gaspard Delvaux", role: "Développement & support", initials: "GD" },
 ];
