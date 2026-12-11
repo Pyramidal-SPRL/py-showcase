@@ -1,0 +1,30 @@
+---
+/*
+ * The name "pyramidal", exact paths of the brand file (brand/logo/pyramidal-wordmark-dark.svg, copied unchanged
+ * into src/assets/brand). Each letter carries its rank, so that the CSS can play the logo's "montée": the letters
+ * rise from below one after the other (34 ms apart, 580 ms each), then the dot of the i springs in
+ * (motion/sources/pyramidal-logo.js, timeline `enter`).
+ */
+import svg from "../assets/brand/pyramidal-wordmark-dark.svg?raw";
+
+const viewBox = svg.match(/viewBox="([^"]+)"/)![1];
+const paths = [...svg.matchAll(/<path data-role="([a-z]+)" d="([^"]+)" fill="([^"]+)"\/>/g)].map((m) => ({
+  role: m[1],
+  d: m[2],
+  fill: m[3],
+}));
+let letter = 0;
+const shapes = paths.map((p) => ({ ...p, rank: p.role === "accent" ? null : letter++ }));
+---
+
+<svg class="wordmark" viewBox={viewBox} role="img" aria-label="Pyramidal">
+  {
+    shapes.map((s) =>
+      s.rank === null ? (
+        <path class="wm-dot" d={s.d} fill={s.fill} />
+      ) : (
+        <path class="wm-letter" d={s.d} fill={s.fill} style={`--i:${s.rank}`} />
+      ),
+    )
+  }
+</svg>

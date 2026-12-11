@@ -1,0 +1,26 @@
+---
+/*
+ * The header. On the home page it starts as three links over the dark hero, then, once the hero is
+ * scrolled past, it comes down as a white bar and its logo draws itself (site.ts, .is-solid).
+ * Elsewhere it is the white bar from the start.
+ */
+interface Props {
+  hero: boolean;
+}
+const { hero } = Astro.props;
+---
+
+<header class:list={["site-header", { "is-solid": !hero, "over-hero": hero }]}>
+  <div class="wrap header-inner">
+    <a class="header-logo" href="/" aria-label="Pyramidal, accueil">
+      <pyramidal-logo hover label="Pyramidal">
+        <img src="/brand/pyramidal-horizontal-color.svg" alt="" width="171" height="30" />
+      </pyramidal-logo>
+    </a>
+    <nav class="header-nav" aria-label="Navigation principale">
+      <a href="/#offer">Ce que nous faisons</a>
+      <a href="/#team">L'équipe</a>
+      <a class="header-cta" href="/#contact">Contact</a>
+    </nav>
+  </div>
+</header>

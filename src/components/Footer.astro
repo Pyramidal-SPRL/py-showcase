@@ -1,0 +1,14 @@
+---
+/* The last line of every page, on ink: company, enterprise number, legal notice. Everything on the left: on the
+   home page the right-hand corner belongs to the pattern. */
+import { COMPANY, EZ_LINK } from "../data/site";
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <p><span>© {year} {COMPANY.name}</span> <span>BCE {COMPANY.enterprise}</span></p>
+    <a href={EZ_LINK}>ez-link.be</a>
+    <a href="/legal-notice">Mentions légales</a>
+  </div>
+</footer>

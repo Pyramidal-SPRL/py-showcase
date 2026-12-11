@@ -1,0 +1,36 @@
+---
+import Base from "../layouts/Base.astro";
+import scene from "../data/scene.json";
+---
+
+<Base title="Page introuvable" description="Cette page n'existe pas ou plus sur pyramidal.be." path="/404">
+  <section class="section missing">
+    <div class="wrap">
+      <svg class="missing-tile" viewBox="0 0 100 100" aria-hidden="true"><path d={scene.tilePath}></path></svg>
+      <h1 class="h2">Cette page n'existe pas.</h1>
+      <p class="lead">Elle a peut-être été déplacée, ou l'adresse contient une faute de frappe.</p>
+      <a class="arrow-link" href="/">Revenir à l'accueil</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .missing {
+    min-height: 70svh;
+    padding-top: clamp(140px, 16vw, 220px);
+  }
+  .missing .wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+  }
+  .missing-tile {
+    width: 56px;
+    margin-bottom: 20px;
+    fill: var(--green-light);
+  }
+  .missing .arrow-link {
+    margin-top: 12px;
+  }
+</style>

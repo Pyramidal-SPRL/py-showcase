@@ -1,0 +1,28 @@
+{
+  "name": "py-showcase",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "description": "pyramidal.be: the website of Pyramidal, publisher of the EZ software for Belgian hospitals.",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "scene": "../brand/sources/.venv/bin/python scripts/build_scene.py"
+  },
+  "packageManager": "pnpm@10.33.2",
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "sharp"
+    ]
+  },
+  "dependencies": {
+    "astro": "^7.5.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^5.9.3"
+  }
+}

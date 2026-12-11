@@ -1,0 +1,96 @@
+---
+/*
+ * Every page: head (title, description, canonical, Open Graph, structured data), header, footer. On the home page
+ * the footer is the last line of the contact section (index.astro), over the pattern of its corner.
+ * Scripts: site.ts, then the <pyramidal-logo> component (brand file, copied unchanged from
+ * motion/web/pyramidal-logo.js). Both are deferred and run in that order.
+ */
+import "../styles/global.css";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import { SITE, COMPANY, EZ_LINK } from "../data/site";
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  /** The home page opens on the dark hero: the header waits below it. */
+  hero?: boolean;
+}
+
+const { title, description, path, hero = false } = Astro.props;
+const canonical = new URL(path, SITE.url).href;
+const fullTitle = path === "/" ? title : `${title} · Pyramidal`;
+
+const graph = [
+  {
+    "@type": "Organization",
+    "@id": `${SITE.url}/#organization`,
+    name: COMPANY.name,
+    alternateName: "Pyramidal",
+    url: `${SITE.url}/`,
+    logo: `${SITE.url}/icon-512.png`,
+    email: COMPANY.email,
+    telephone: COMPANY.phone.schema,
+    vatID: COMPANY.vat.replace(/\s/g, ""),
+    foundingDate: String(COMPANY.since),
+    slogan: "Complex care, made EZ",
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: COMPANY.street,
+      postalCode: COMPANY.postcode,
+      addressLocality: COMPANY.town,
+      addressCountry: "BE",
+    },
+    sameAs: [EZ_LINK],
+  },
+  {
+    "@type": "WebSite",
+    "@id": `${SITE.url}/#website`,
+    url: `${SITE.url}/`,
+    name: "Pyramidal",
+    inLanguage: "fr-BE",
+    publisher: { "@id": `${SITE.url}/#organization` },
+  },
+];
+---
+
+<!doctype html>
+<html lang="fr-BE">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content="#15201A" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href="/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Pyramidal" />
+    <meta property="og:locale" content={SITE.locale} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL("/og/pyramidal.jpg", SITE.url).href} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script type="application/ld+json" set:html={JSON.stringify({ "@context": "https://schema.org", "@graph": graph })} />
+    <script src="../scripts/site.ts"></script>
+    <script is:inline src="/brand/pyramidal-logo.js" defer></script>
+  </head>
+  <body class:list={{ "has-hero": hero }}>
+    <a class="skip-link" href="#main">Aller au contenu</a>
+    <Header hero={hero} />
+    <main id="main">
+      <slot />
+    </main>
+    {!hero && <Footer />}
+  </body>
+</html>

@@ -1,0 +1,217 @@
+---
+/*
+ * The opening of the home page: "la lueur" of the business cards in full screen (glow.ts), the name and the
+ * slogan entering as in the animated logo. The text is plain HTML over the scene; the canvas fades in once its
+ * first frame is drawn. Without WebGL 2 the hero keeps a still image of the same scene (.no-glow).
+ */
+import { Image } from "astro:assets";
+import Wordmark from "./Wordmark.astro";
+import still from "../assets/hero-still.jpg";
+---
+
+<section class="hero" aria-labelledby="hero-title" data-hero>
+  <Image class="hero-still" src={still} alt="" widths={[960, 1600, 2400]} sizes="100vw" loading="eager" />
+  <canvas class="hero-scene" aria-hidden="true"></canvas>
+  <div class="wrap hero-inner">
+    <h1 id="hero-title" class="hero-title"><Wordmark /></h1>
+    <p class="slogan" lang="en">
+      <span class="w" style="--j:0">Complex</span>{" "}
+      <span class="w" style="--j:1">care,</span>{" "}
+      <span class="w" style="--j:2">made</span>{" "}
+      <span class="w ez" style="--j:3">EZ</span>
+    </p>
+    <p class="hero-lead">
+      Nous éditons les logiciels EZ et développons des solutions sur mesure pour les hôpitaux et le secteur de la santé.
+    </p>
+  </div>
+</section>
+
+<script>
+  import { mountGlow } from "../scripts/glow";
+
+  const hero = document.querySelector<HTMLElement>("[data-hero]");
+  const canvas = hero?.querySelector<HTMLCanvasElement>(".hero-scene");
+  if (hero && canvas) {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // The scene keeps time with the wordmark: its clock starts when the first letter's animation starts.
+    const letter = hero.querySelector(".wm-letter");
+    const fallbackStart = performance.now();
+    const clock = (now: number) => {
+      const start = letter?.getAnimations()[0]?.startTime;
+      return now - (typeof start === "number" ? start : fallbackStart);
+    };
+    const still = () => hero.classList.add("no-glow");
+    const ok = mountGlow(canvas, {
+      surface: hero,
+      reduced,
+      clock,
+      onReady: () => hero.classList.add("has-glow"),
+      onLost: still,
+    });
+    if (!ok) still();
+  }
+</script>
+
+<style>
+  .hero {
+    position: relative;
+    display: flex;
+    min-height: max(600px, 100svh);
+    overflow: hidden;
+    isolation: isolate;
+    background: var(--night);
+    color: var(--on-ink);
+  }
+  .hero-scene,
+  .hero-still {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .hero-scene {
+    opacity: 0;
+    transition: opacity 0.3s linear;
+  }
+  .hero-scene.is-on {
+    opacity: 1;
+  }
+  /* The still image only shows when the scene cannot run. */
+  .hero-still {
+    object-fit: cover;
+    object-position: 72% 40%;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+  }
+  .hero.no-glow .hero-still {
+    opacity: 1;
+  }
+  .hero.no-glow .hero-scene {
+    display: none;
+  }
+
+  .hero-inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-block: 120px 96px;
+    pointer-events: none;
+  }
+  .hero-inner > * {
+    pointer-events: auto;
+  }
+  .hero-title {
+    width: clamp(250px, 37vw, 620px);
+    margin: 0;
+    line-height: 0;
+  }
+  .slogan {
+    margin: clamp(16px, 1.8vw, 26px) 0 0;
+    font-size: clamp(20px, 2.15vw, 31px);
+    font-weight: 500;
+    letter-spacing: -0.012em;
+    line-height: 1.2;
+  }
+  .slogan .w {
+    display: inline-block;
+  }
+  .slogan .ez {
+    color: var(--green-bright);
+  }
+  .hero-lead {
+    max-width: 31ch;
+    margin: clamp(28px, 4.5vh, 52px) 0 0;
+    color: var(--on-ink-muted);
+    font-size: clamp(16px, 1.2vw, 19px);
+    line-height: 1.55;
+  }
+
+  /* Portrait screens: the text at the top, the symbol and the pattern below it. */
+  @media (max-aspect-ratio: 1/1) {
+    .hero-inner {
+      justify-content: flex-start;
+      padding-top: max(112px, 15svh);
+    }
+    .hero-title {
+      width: min(74vw, 420px);
+    }
+  }
+
+  /* The logo's entrance (motion/sources/pyramidal-logo.js): the letters rise, the dot springs in, then the slogan
+     word by word. */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero :global(.wm-letter) {
+      animation: wm-rise 580ms cubic-bezier(0.25, 0.8, 0.3, 1) both;
+      animation-delay: calc(580ms + var(--i) * 34ms);
+    }
+    .hero :global(.wm-dot) {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: wm-dot 640ms linear both;
+      animation-delay: 1098ms;
+    }
+    .slogan .w {
+      animation:
+        slogan-rise 620ms cubic-bezier(0.33, 0, 0.2, 1) both,
+        fade-in 380ms cubic-bezier(0.33, 0, 0.67, 1) both;
+      animation-delay: calc(1352ms + var(--j) * 80ms);
+    }
+    .hero-lead {
+      animation:
+        slogan-rise 900ms cubic-bezier(0.33, 0, 0.2, 1) both,
+        fade-in 700ms ease both;
+      animation-delay: 1900ms;
+    }
+  }
+  @keyframes wm-rise {
+    from {
+      transform: translateY(980px);
+    }
+    to {
+      transform: none;
+    }
+  }
+  /* A damped spring (2.6 Hz, damping 0.55), sampled: it grows from nothing, overshoots a little, settles. */
+  @keyframes wm-dot {
+    0% {
+      transform: translateY(-60px) scale(0);
+    }
+    10% {
+      transform: translateY(-39px) scale(0.35);
+    }
+    20% {
+      transform: translateY(-9px) scale(0.85);
+    }
+    30% {
+      transform: scale(1.1);
+    }
+    40% {
+      transform: scale(1.12);
+    }
+    50% {
+      transform: scale(1.05);
+    }
+    60%,
+    100% {
+      transform: none;
+    }
+  }
+  @keyframes slogan-rise {
+    from {
+      transform: translateY(0.55em);
+    }
+    to {
+      transform: none;
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+</style>

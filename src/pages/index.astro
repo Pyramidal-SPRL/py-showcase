@@ -1,0 +1,132 @@
+---
+import Base from "../layouts/Base.astro";
+import Hero from "../components/Hero.astro";
+import Footer from "../components/Footer.astro";
+import { COMPANY, SOFTWARE, FIGURES, TEAM, EZ_LINK, mailto } from "../data/site";
+import scene from "../data/scene.json";
+---
+
+<Base
+  title="Pyramidal · Complex care, made EZ"
+  description="Pyramidal édite les logiciels EZ (EZ Diablink, EZ Convention, EZ Agreement) et développe des solutions sur mesure pour les hôpitaux et le secteur de la santé, depuis 2007."
+  path="/"
+  hero
+>
+  <Hero />
+
+  <section id="offer" class="section offer" aria-labelledby="offer-title">
+    <div class="wrap">
+      <h2 id="offer-title" class="h2 offer-title" data-reveal>
+        <span>Rendre simple</span>
+        <span>ce qui ne l'est pas.</span>
+      </h2>
+      <div class="offer-grid" data-reveal>
+        <article class="card card-ez">
+          <span class="card-mark"><img src="/brand/ez-link-color.svg" alt="EZ Link" width="168" height="36" /></span>
+          <h3 class="h3">Les logiciels EZ</h3>
+          <p>Le suivi des patients conventionnés INAMI, de la demande d'accord à la facturation.</p>
+          <ul class="software">
+            {
+              SOFTWARE.map((s) => (
+                <li>
+                  <a href={s.href}>
+                    <strong>{s.name}</strong>
+                    <span>{s.line}</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+          <a class="arrow-link" href={EZ_LINK}>Découvrir ez-link.be</a>
+        </article>
+        <article class="card card-custom">
+          <span class="card-mark">
+            <svg class="card-pair" viewBox="0 0 212.5 212.5" aria-hidden="true">
+              <path d={scene.pairPath}></path>
+            </svg>
+          </span>
+          <h3 class="h3">Sur mesure</h3>
+          <p>
+            Une application, un connecteur, un échange de données : nous développons ce dont votre service a besoin, et le
+            faisons évoluer avec lui.
+          </p>
+          <a class="arrow-link" href="#contact">Parlons de votre projet</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section figures" aria-label="Pyramidal en quelques repères">
+    <div class="wrap">
+      <ul class="figures-grid" data-reveal>
+        {
+          FIGURES.map((f) => (
+            <li class="figure">
+              <span class="figure-value" aria-label={f.value}>
+                {[...f.value].map((ch, k) => (
+                  <span class="digit" style={`--k:${k}`} aria-hidden="true">
+                    {ch}
+                  </span>
+                ))}
+              </span>
+              <span class="figure-label">{f.label}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section id="team" class="section team" aria-labelledby="team-title">
+    <div class="wrap">
+      <header class="section-head" data-reveal>
+        <h2 id="team-title" class="h2">L'équipe</h2>
+        <p class="lead">Ceux qui conçoivent les logiciels sont aussi ceux qui vous répondent.</p>
+      </header>
+      <ul class="people" data-reveal>
+        {
+          TEAM.map((p) => (
+            <li class="person">
+              <span class="monogram" aria-hidden="true">
+                <svg viewBox="0 0 100 100">
+                  <path d={scene.tilePath} />
+                </svg>
+                <span>{p.initials}</span>
+              </span>
+              <span class="person-name">{p.name}</span>
+              <span class="person-role">{p.role}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section id="contact" class="contact" aria-labelledby="contact-title">
+    <img class="contact-pattern" src="/brand/pattern-corner-dark.svg" alt="" width="1000" height="1000" />
+    <div class="wrap contact-inner">
+      <header class="section-head" data-reveal>
+        <h2 id="contact-title" class="h2">Parlons-en.</h2>
+        <p class="lead">Un projet, une question : écrivez-nous ou appelez-nous.</p>
+      </header>
+      <div class="contact-grid" data-reveal>
+        <a class="contact-mail" href={mailto(COMPANY.email)}>{COMPANY.email}</a>
+        <div class="contact-item">
+          <span class="contact-label">Téléphone</span>
+          <a href={COMPANY.phone.href}>{COMPANY.phone.label}</a>
+          <span class="contact-note">{COMPANY.hours}</span>
+        </div>
+        <div class="contact-item">
+          <span class="contact-label">Adresse</span>
+          <span>{COMPANY.street}</span>
+          <span>{COMPANY.postcode} {COMPANY.town}, {COMPANY.country}</span>
+        </div>
+        <div class="contact-item">
+          <span class="contact-label">Une question sur votre logiciel EZ Link ?</span>
+          <a href={mailto(COMPANY.support)}>{COMPANY.support}</a>
+        </div>
+      </div>
+    </div>
+    <Footer />
+  </section>
+</Base>
